@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Github, Mail } from 'lucide-react'
+import { useWeb3 } from '@/lib/web3-context'
 
 interface SignInModalProps {
   isOpen: boolean
@@ -17,6 +18,8 @@ interface SignInModalProps {
 }
 
 export function SignInModal({ isOpen, onClose }: SignInModalProps) {
+  const { connectWallet } = useWeb3()
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px] bg-gray-800/90 backdrop-blur-lg text-white border-gray-700">
@@ -29,7 +32,18 @@ export function SignInModal({ isOpen, onClose }: SignInModalProps) {
             <p className="text-gray-400">Choose your preferred sign in method</p>
           </div>
           
-          <div className="space-y-4">
+          <div className="space-y-3">
+            <Button 
+              variant="outline" 
+              className="w-full bg-[#F6851B]/10 border-[#F6851B]/30 hover:bg-[#F6851B]/20 text-white space-x-2 transition-colors"
+              onClick={async () => {
+                await connectWallet()
+                onClose()
+              }}
+            >
+              <span className="text-lg">🦊</span>
+              <span>Connect with MetaMask</span>
+            </Button>
             <Button variant="outline" className="w-full bg-white/5 border-gray-700 hover:bg-white/10 text-white space-x-2">
               <Github className="h-5 w-5" />
               <span>Continue with Github</span>

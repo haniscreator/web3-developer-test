@@ -9,13 +9,15 @@ interface FractionalOwnershipSliderProps {
   totalTokens: number
   cryptoSymbol: string
   cryptoPrice: number
+  onTokensChange?: (tokens: number) => void
 }
 
 export function FractionalOwnershipSlider({
   tokenPrice,
   totalTokens,
   cryptoSymbol,
-  cryptoPrice
+  cryptoPrice,
+  onTokensChange
 }: FractionalOwnershipSliderProps) {
   const [tokens, setTokens] = useState(1)
   const [usdValue, setUsdValue] = useState(tokenPrice)
@@ -26,7 +28,10 @@ export function FractionalOwnershipSlider({
     setUsdValue(tokens * tokenPrice)
     setCryptoValue((tokens * tokenPrice) / cryptoPrice)
     setOwnershipPercentage((tokens / totalTokens) * 100)
-  }, [tokens, tokenPrice, totalTokens, cryptoPrice])
+    if (onTokensChange) {
+      onTokensChange(tokens)
+    }
+  }, [tokens, tokenPrice, totalTokens, cryptoPrice, onTokensChange])
 
   return (
     <Card className="w-full bg-gray-800 border-gray-700">
