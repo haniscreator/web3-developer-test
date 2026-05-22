@@ -87,6 +87,13 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const [isConnecting, setIsConnecting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const walletAddressRef = React.useRef<string | null>(null)
+
+  // Synchronize walletAddress state with ref to avoid listener registration churn
+  useEffect(() => {
+    walletAddressRef.current = walletAddress
+  }, [walletAddress])
+
   const ethereum = getEthereumProvider()
   const isMetaMaskInstalled = !!ethereum?.isMetaMask
 
@@ -136,12 +143,18 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }, [updateBalance])
 
   const handleChainChanged = useCallback((chainIdHex: string) => {
-    setChainId(chainIdHex)
-    setNetworkName(getChainName(chainIdHex))
-    if (walletAddress) {
-      updateBalance(walletAddress)
+    const formattedChain = chainIdHex.startsWith('0x') 
+      ? chainIdHex 
+      : '0x' + parseInt(chainIdHex).toString(16)
+      
+    setChainId(formattedChain)
+    setNetworkName(getChainName(formattedChain))
+    
+    const currentAddress = walletAddressRef.current
+    if (currentAddress) {
+      updateBalance(currentAddress)
     }
-  }, [walletAddress, updateBalance])
+  }, [updateBalance])
 
   // Initialize and check auto-connection
   useEffect(() => {
@@ -186,6 +199,14 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
       const onChain = (chain: unknown) => {
         if (typeof chain === 'string') {
           handleChainChanged(chain)
+        } else if (typeof chain === 'number') {
+          handleChainChanged('0x' + chain.toString(16))
+        } else {
+          getChainIdFromProvider(provider).then((detectedChainId) => {
+            if (detectedChainId) {
+              handleChainChanged(detectedChainId)
+            }
+          })
         }
       }
 
